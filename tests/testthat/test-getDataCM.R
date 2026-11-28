@@ -27,20 +27,36 @@ test_that("the export notice is recognised and JSON is not", {
 })
 
 # Offline tests: the API is replaced by a stub that mimics ClimMob.
-# Two projects of user 'me': 'empty' never started registration,
-# 'started' did. Both answer with the notice that the export is built.
+# Projects of user 'me': 'empty' never started registration, 'open' has
+# registration open with no participants, 'started' has participants.
+# readDataOfProject always answers with the notice that the export is built.
+cm_reply = function(txt, status = 200L) list(status = status, txt = txt)
+
 stub_climmob = function(url, query) {
   if (grepl("readProjects", url)) {
-    p = data.frame(project_cod = c("empty", "started"),
-                   project_regstatus = c(0L, 1L))
-    p$owner = data.frame(user_name = c("me", "me"))
-    return(as.character(jsonlite::toJSON(p)))
+    p = data.frame(project_cod = c("empty", "open", "started"),
+                   project_regstatus = c(0L, 1L, 1L))
+    p$owner = data.frame(user_name = c("me", "me", "me"))
+    return(cm_reply(as.character(jsonlite::toJSON(p))))
   }
-  "ClimMob is starting to generate the data of this project"
+  if (grepl("readRegistryData", url)) {
+    project = jsonlite::fromJSON(query$Body)$project_cod
+    if (project == "empty") {
+      return(cm_reply("Registration has not started.", 401L))
+    }
+    if (project == "open") {
+      return(cm_reply('{"structure":{},"data":[]}'))
+    }
+    if (project == "started") {
+      return(cm_reply('{"structure":{},"data":[{"id":1},{"id":2}]}'))
+    }
+    return(cm_reply("There is no project with that code.", 401L))
+  }
+  cm_reply("ClimMob is starting to generate the data of this project")
 }
 
-test_that("a project without registration returns at once and empty", {
-  local_mocked_bindings(.cm_request = stub_climmob)
+test_that("a project where registration never started returns empty", {
+  local_mocked_bindings(.cm_get = stub_climmob)
   old = options(ClimMobTools.wait = 0, ClimMobTools.tries = 3)
   expect_message(x <- getDataCM("key-empty", "empty", "me"),
                  "no associated data")
@@ -50,16 +66,25 @@ test_that("a project without registration returns at once and empty", {
   options(old)
 })
 
-test_that("a project with registration keeps waiting for the export", {
-  local_mocked_bindings(.cm_request = stub_climmob)
+test_that("a project with registration open and no participants returns empty", {
+  local_mocked_bindings(.cm_get = stub_climmob)
+  old = options(ClimMobTools.wait = 0, ClimMobTools.tries = 3)
+  expect_message(x <- getDataCM("key-open", "open", "me"),
+                 "no associated data")
+  expect_equal(x, list())
+  options(old)
+})
+
+test_that("a project with participants keeps waiting for the export", {
+  local_mocked_bindings(.cm_get = stub_climmob)
   old = options(ClimMobTools.wait = 0, ClimMobTools.tries = 2)
   expect_error(suppressMessages(getDataCM("key-started", "started", "me")),
                "still preparing")
   options(old)
 })
 
-test_that("a project missing from the project list keeps waiting", {
-  local_mocked_bindings(.cm_request = stub_climmob)
+test_that("a project that cannot be checked keeps waiting", {
+  local_mocked_bindings(.cm_get = stub_climmob)
   old = options(ClimMobTools.wait = 0, ClimMobTools.tries = 2)
   expect_error(suppressMessages(getDataCM("key-other", "other", "you")),
                "still preparing")
@@ -68,7 +93,7 @@ test_that("a project missing from the project list keeps waiting", {
 
 test_that("the project list is requested once per key in a loop", {
   n = 0
-  local_mocked_bindings(.cm_request = function(url, query) {
+  local_mocked_bindings(.cm_get = function(url, query) {
     if (grepl("readProjects", url)) n <<- n + 1
     stub_climmob(url, query)
   })
@@ -80,11 +105,20 @@ test_that("the project list is requested once per key in a loop", {
 
 test_that("JSON that arrives after the notice is returned", {
   n = 0
-  local_mocked_bindings(.cm_request = function(url, query) {
+  local_mocked_bindings(.cm_get = function(url, query) {
     n <<- n + 1
-    if (n == 1) "ClimMob is starting to generate the data" else '{"a":1}'
+    if (n == 1) cm_reply("ClimMob is starting to generate the data")
+    else cm_reply('{"a":1}')
   })
   x = suppressMessages(ClimMobTools:::.get_cm_json("u", list(),
                                                    tries = 3, wait = 0))
   expect_equal(x, '{"a":1}')
+})
+
+test_that("a refused request still stops with a clear error", {
+  local_mocked_bindings(.cm_get = function(url, query) {
+    list(status = 403L, txt = "Forbidden")
+  })
+  expect_error(ClimMobTools:::.get_cm_json("u", list(), tries = 1, wait = 0),
+               "refused")
 })

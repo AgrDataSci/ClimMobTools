@@ -23,7 +23,7 @@
 #' 
 #' ClimMob builds a project's data export the first time it is requested, or after new data arrive. While it does so, the function waits and asks again, up to \code{getOption("ClimMobTools.tries", 10)} times with \code{getOption("ClimMobTools.wait", 30)} seconds between requests.
 #' 
-#' A project where registration never started has no data to export. When ClimMob answers such a project with the notice that the export is being built, the function checks the project's registration status once and returns an empty list with a message instead of waiting. The project list used for this check is kept for \code{getOption("ClimMobTools.cache", 600)} seconds, so a loop over many projects requests it only once.
+#' A project without registered participants has no data to export. When ClimMob answers with the notice that the export is being built, the function checks once whether the project has registered participants, from its registration status and its registry. When it has none, the function returns an empty list with a message instead of waiting. The project list used for this check is kept for \code{getOption("ClimMobTools.cache", 600)} seconds, so a loop over many projects requests it only once.
 #' 
 #' @examplesIf interactive()
 #' 
@@ -68,7 +68,7 @@ getDataCM = function(key,
                           .project_has_data(key, project, userowner, server)
                         })
   
-  # registration never started, so the project has no data to export
+  # no registered participants, so the project has no data to export
   if (is.null(cmdata)) {
     message("Project '", project, "' was found but has no associated data. \n")
     return(list())

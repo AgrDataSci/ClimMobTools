@@ -11,7 +11,7 @@ test_that("projects are listed with a valid key", {
 })
 
 test_that("projects carry their registration and assessment status", {
-  local_mocked_bindings(.cm_request = function(url, query) {
+  local_mocked_bindings(.cm_get = function(url, query) {
     p = data.frame(project_id = c("a1", "b2"),
                    project_cod = c("empty", "started"),
                    project_name = c("Empty", "Started"),
@@ -22,7 +22,7 @@ test_that("projects carry their registration and assessment status", {
                    project_regstatus = c(0L, 2L),
                    project_assstatus = c(0L, 1L))
     p$owner = data.frame(user_name = c("me", "me"))
-    as.character(jsonlite::toJSON(p))
+    list(status = 200L, txt = as.character(jsonlite::toJSON(p)))
   })
   p = getProjectsCM("key")
   expect_equal(p$registration_status, c(0L, 2L))

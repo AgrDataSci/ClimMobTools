@@ -212,8 +212,7 @@
 
 #' Stop with a clear message when the server does not return success
 #' @noRd
-.check_response = function(response) {
-  status = httr::status_code(response)
+.check_status = function(status) {
   if (status == 401 || status == 403) {
     stop("ClimMob refused the request (HTTP ", status, "). ",
          "Check the API key and that you have access to this project.", call. = FALSE)
@@ -229,18 +228,27 @@
   invisible(TRUE)
 }
 
-#' Send one GET request to the ClimMob API and return the body as text
+#' Send one GET request to the ClimMob API
 #' @param url the API url
 #' @param query a list with the query parameters
+#' @return a list with the HTTP status and the body as text
 #' @noRd
-.cm_request = function(url, query) {
+.cm_get = function(url, query) {
   response = httr::RETRY(verb = "GET",
                          url = url,
                          query = query,
                          httr::accept_json(),
                          terminate_on = c(401, 403, 404))
-  .check_response(response)
-  httr::content(response, as = "text", encoding = "UTF-8")
+  list(status = httr::status_code(response),
+       txt = httr::content(response, as = "text", encoding = "UTF-8"))
+}
+
+#' Send one GET request and return the body, stop when the server refuses it
+#' @noRd
+.cm_request = function(url, query) {
+  r = .cm_get(url, query)
+  .check_status(r$status)
+  r$txt
 }
 
 #' Request JSON from ClimMob and wait while the export is being built
@@ -315,21 +323,50 @@
   status
 }
 
+#' Number of participants registered in a project
+#' Reads the registry, which ClimMob serves straight from its database
+#' and not through the export that readDataOfProject waits for
+#' @return the number of registered participants, 0 when registration
+#'  has not started, NA when this cannot be told
+#' @noRd
+.registry_count = function(key, project, userowner, server) {
+  url = .set_url(server, extension = "readRegistryData?Body={}&Apikey={}")
+  r = .cm_get(url, query = list(Body = .request_body(project, userowner),
+                                Apikey = key))
+  if (r$status == 401 && grepl("not started", r$txt, ignore.case = TRUE)) {
+    return(0L)
+  }
+  if (r$status != 200 || !isTRUE(jsonlite::validate(r$txt))) {
+    return(NA_integer_)
+  }
+  x = jsonlite::fromJSON(r$txt, simplifyVector = FALSE)
+  if (!"data" %in% names(x)) {
+    return(NA_integer_)
+  }
+  length(x$data)
+}
+
 #' Does a project have any data to export?
-#' @return FALSE when registration never started in the project, TRUE when
-#'  it did, and NA when this cannot be told
+#' Checks first the registration status in the cached project list, then
+#' the number of registered participants
+#' @return FALSE when the project has no registered participants, TRUE
+#'  when it has, and NA when this cannot be told
 #' @noRd
 .project_has_data = function(key, project, userowner, server) {
   status = tryCatch(.registration_status(key, server),
                     error = function(e) NULL)
-  if (is.null(status)) {
+  if (!is.null(status)) {
+    i = which(status$project_code == project & status$user_owner == userowner)
+    if (length(i) > 0 && isTRUE(status$registration_status[i[1]] == 0)) {
+      return(FALSE)
+    }
+  }
+  n = tryCatch(.registry_count(key, project, userowner, server),
+               error = function(e) NA_integer_)
+  if (is.na(n)) {
     return(NA)
   }
-  i = which(status$project_code == project & status$user_owner == userowner)
-  if (length(i) == 0) {
-    return(NA)
-  }
-  status$registration_status[i[1]] > 0
+  n > 0
 }
 
 #' Is the server response the notice that the export is being built?
