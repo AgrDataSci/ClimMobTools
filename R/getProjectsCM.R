@@ -79,8 +79,11 @@
 #' \item{project_name}{the project's name}
 #' \item{user_owner}{the account name that owns the project}
 #' \item{country}{the country of project's implementation}
-#' \item{status}{the current status}
 #' \item{creation_date}{date when the project was created}
+#' \item{registration_status}{0 when registration has not started, 1 when it
+#'  is open and 2 when it is closed. Projects with 0 have no data}
+#' \item{assessment_status}{the highest status of the project's data
+#'  collection moments, with the same codes}
 #' @examplesIf interactive()
 #' # This function only works with an API key
 #' # the API key can be obtained from your ClimMob account
@@ -111,13 +114,24 @@ getProjectsCM = function(key, server = "climmob3", ...){
   
   dat = cbind(dat, owner)
   
+  # status columns are added when the server reports them
+  status = c(project_regstatus = "registration_status",
+             project_assstatus = "assessment_status")
+  status = status[names(status) %in% names(dat)]
+  
   dat = dat[,c("project_id", "project_cod", "project_name", "project_pi", 
                "owner_user_name", "project_piemail", "project_tags",
-               "project_numobs", "project_cnty", "project_creationdate")]
+               "project_numobs", "project_cnty", "project_creationdate",
+               names(status))]
   
   names(dat) = c("project_id", "project_code", "project_name", "coordinator",
                  "user_owner", "email", "keywords", 
-                 "npackages", "country", "creation_date")
+                 "npackages", "country", "creation_date",
+                 unname(status))
+  
+  for (s in unname(status)) {
+    dat[[s]] = as.integer(dat[[s]])
+  }
   
   dat$creation_date = with(dat, as.Date(creation_date, origin = "1970-01-01"))
   

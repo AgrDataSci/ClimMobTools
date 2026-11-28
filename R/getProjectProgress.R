@@ -31,7 +31,15 @@ getProjectProgress = function(key, project, userowner, server = "climmob3"){
   
   dat = .get_cm_json(url,
                      query = list(Body = .request_body(project, userowner),
-                                  Apikey = key))
+                                  Apikey = key),
+                     has_data = function() {
+                       .project_has_data(key, project, userowner, server)
+                     })
+  
+  if (is.null(dat)) {
+    message("Project '", project, "' was found but has no associated data. \n")
+    return(project)
+  }
   
   dat = jsonlite::fromJSON(dat)
   
