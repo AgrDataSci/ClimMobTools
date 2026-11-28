@@ -229,6 +229,20 @@
   invisible(TRUE)
 }
 
+#' Send one GET request to the ClimMob API and return the body as text
+#' @param url the API url
+#' @param query a list with the query parameters
+#' @noRd
+.cm_request = function(url, query) {
+  response = httr::RETRY(verb = "GET",
+                         url = url,
+                         query = query,
+                         httr::accept_json(),
+                         terminate_on = c(401, 403, 404))
+  .check_response(response)
+  httr::content(response, as = "text", encoding = "UTF-8")
+}
+
 #' Request JSON from ClimMob and wait while the export is being built
 #' ClimMob builds a project's data export the first time it is requested,
 #' or after new data arrive. While it does so the server answers with a
@@ -238,24 +252,27 @@
 #' @param query a list with the query parameters
 #' @param tries maximum number of requests
 #' @param wait seconds to wait between requests
+#' @param has_data optional function without arguments, called once after
+#'  the first notice. When it returns FALSE the project has nothing to
+#'  export, the helper stops waiting and returns NULL
 #' @noRd
 .get_cm_json = function(url, query,
                         tries = getOption("ClimMobTools.tries", 10),
-                        wait = getOption("ClimMobTools.wait", 30)) {
+                        wait = getOption("ClimMobTools.wait", 30),
+                        has_data = NULL) {
   for (attempt in seq_len(tries)) {
-    response = httr::RETRY(verb = "GET",
-                           url = url,
-                           query = query,
-                           httr::accept_json(),
-                           terminate_on = c(401, 403, 404))
-    .check_response(response)
-    txt = httr::content(response, as = "text", encoding = "UTF-8")
+    txt = .cm_request(url, query)
     if (isTRUE(jsonlite::validate(txt))) {
       return(txt)
     }
     if (!.is_generating(txt)) {
       stop("ClimMob returned an unexpected response: ",
            substr(trimws(txt), 1, 200), call. = FALSE)
+    }
+    # a project without registered participants has nothing to export,
+    # ClimMob keeps sending the notice and waiting would never end
+    if (attempt == 1 && is.function(has_data) && isFALSE(has_data())) {
+      return(NULL)
     }
     if (attempt < tries) {
       message("ClimMob is still preparing the data. Trying again in ",
@@ -266,6 +283,53 @@
   stop("ClimMob is still preparing the data after ", tries, " attempts. ",
        "Try again in a few minutes, or raise options(ClimMobTools.tries) ",
        "or options(ClimMobTools.wait).", call. = FALSE)
+}
+
+# Session cache for the project list, so that a loop over many projects
+# asks ClimMob for it once and not once per project
+.cm_cache = new.env(parent = emptyenv())
+
+#' Registration status of all projects a key can access
+#' @return a data.frame with project_code, user_owner and
+#'  registration_status, or NULL when the server does not report it.
+#'  Kept in the session cache for getOption("ClimMobTools.cache", 600)
+#'  seconds
+#' @noRd
+.registration_status = function(key, server) {
+  id = paste(key, tolower(server))
+  hit = .cm_cache[[id]]
+  ttl = getOption("ClimMobTools.cache", 600)
+  if (!is.null(hit) && difftime(Sys.time(), hit$time, units = "secs") < ttl) {
+    return(hit$status)
+  }
+  url = .set_url(server, extension = "readProjects?Apikey=")
+  dat = jsonlite::fromJSON(.get_cm_json(url, query = list(Apikey = key)))
+  status = NULL
+  if (length(dat) > 0 && "project_regstatus" %in% names(dat)) {
+    status = data.frame(project_code = dat$project_cod,
+                        user_owner = dat$owner$user_name,
+                        registration_status = as.integer(dat$project_regstatus),
+                        stringsAsFactors = FALSE)
+  }
+  assign(id, list(time = Sys.time(), status = status), envir = .cm_cache)
+  status
+}
+
+#' Does a project have any data to export?
+#' @return FALSE when registration never started in the project, TRUE when
+#'  it did, and NA when this cannot be told
+#' @noRd
+.project_has_data = function(key, project, userowner, server) {
+  status = tryCatch(.registration_status(key, server),
+                    error = function(e) NULL)
+  if (is.null(status)) {
+    return(NA)
+  }
+  i = which(status$project_code == project & status$user_owner == userowner)
+  if (length(i) == 0) {
+    return(NA)
+  }
+  status$registration_status[i[1]] > 0
 }
 
 #' Is the server response the notice that the export is being built?

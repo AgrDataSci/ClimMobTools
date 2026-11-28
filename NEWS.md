@@ -9,6 +9,19 @@ ClimMobTools (development version)
   `getOption("ClimMobTools.tries", 10)` times with
   `getOption("ClimMobTools.wait", 30)` seconds between requests. Other
   non-JSON responses, such as an invalid API key, now give a clear error.
+* `getDataCM()` and `getProjectProgress()` no longer wait for an export that
+  will never come. When 'ClimMob' answers a project where registration never
+  started with the notice that the export is being built, they check the
+  project's registration status once and return the usual "no associated
+  data" result. The project list behind this check is cached for
+  `getOption("ClimMobTools.cache", 600)` seconds, so loops over many
+  projects request it once.
+
+### NEW FEATURES
+
+* `getProjectsCM()` returns `registration_status` and `assessment_status`
+  (0 not started, 1 open, 2 closed), so projects without data can be
+  dropped before downloading.
 * Examples use the public `breadwheat` project on the `climmob3` server.
 
 ClimMobTools 1.9.0 (2026-10-31)
