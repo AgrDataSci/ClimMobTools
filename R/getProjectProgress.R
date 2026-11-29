@@ -13,6 +13,8 @@
 #' 
 #'  "1000farms" for clients of \url{https://1000farms.climmob.net/} 
 #'  
+#' @details 
+#' When the export is still not ready after all attempts, the function stops with an error, or returns a try-error when \code{options(ClimMobTools.on_timeout = "try-error")}. See \code{\link{getDataCM}}.
 #' @examplesIf interactive()
 #' # This function only works with an API key
 #' # the API key can be obtained from your ClimMob account
@@ -35,6 +37,11 @@ getProjectProgress = function(key, project, userowner, server = "climmob3"){
                      has_data = function() {
                        .project_has_data(key, project, userowner, server)
                      })
+  
+  # export not ready after all tries and options(ClimMobTools.on_timeout = "try-error")
+  if (inherits(dat, "try-error")) {
+    return(dat)
+  }
   
   if (is.null(dat)) {
     message("Project '", project, "' was found but has no associated data. \n")

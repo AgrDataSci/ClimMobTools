@@ -22,6 +22,12 @@ ClimMobTools (development version)
 
 ### NEW FEATURES
 
+* New option `ClimMobTools.on_timeout`. With
+  `options(ClimMobTools.on_timeout = "try-error")`, `getDataCM()` and
+  `getProjectProgress()` return the same object as `try(..., silent = TRUE)`
+  when the export is still not ready after all attempts, so long loops over
+  projects keep going. Find those projects with `inherits(x, "try-error")`.
+  The default, `"error"`, keeps stopping as before.
 * `getProjectsCM()` returns `registration_status` and `assessment_status`
   (0 not started, 1 open, 2 closed), so projects without data can be
   dropped before downloading.

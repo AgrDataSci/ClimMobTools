@@ -122,3 +122,46 @@ test_that("a refused request still stops with a clear error", {
   expect_error(ClimMobTools:::.get_cm_json("u", list(), tries = 1, wait = 0),
                "refused")
 })
+
+test_that("a timeout returns a try-error when the option asks for it", {
+  local_mocked_bindings(.cm_get = stub_climmob)
+  old = options(ClimMobTools.wait = 0, ClimMobTools.tries = 2,
+                ClimMobTools.on_timeout = "try-error")
+  expect_message(x <- getDataCM("key-tryerr", "started", "me"),
+                 "Returning a try-error")
+  expect_s3_class(x, "try-error")
+  expect_s3_class(attr(x, "condition"), "error")
+  expect_match(conditionMessage(attr(x, "condition")), "still preparing")
+  expect_s3_class(suppressMessages(
+    getProjectProgress("key-tryerr", "started", "me")), "try-error")
+  options(old)
+})
+
+test_that("projects without data still return an empty list with the option", {
+  local_mocked_bindings(.cm_get = stub_climmob)
+  old = options(ClimMobTools.wait = 0, ClimMobTools.tries = 2,
+                ClimMobTools.on_timeout = "try-error")
+  x = suppressMessages(getDataCM("key-tryerr-empty", "open", "me"))
+  expect_equal(x, list())
+  options(old)
+})
+
+test_that("a loop keeps going past a timeout", {
+  local_mocked_bindings(.cm_get = stub_climmob)
+  old = options(ClimMobTools.wait = 0, ClimMobTools.tries = 2,
+                ClimMobTools.on_timeout = "try-error")
+  codes = c("empty", "started", "open")
+  out = lapply(codes, function(p) {
+    suppressMessages(getDataCM("key-tryerr-loop", p, "me"))
+  })
+  expect_length(out, 3)
+  expect_equal(codes[sapply(out, inherits, "try-error")], "started")
+  options(old)
+})
+
+test_that("an unknown on_timeout value gives a clear error", {
+  old = options(ClimMobTools.on_timeout = "skip")
+  expect_error(ClimMobTools:::.get_cm_json("u", list(), tries = 1, wait = 0),
+               "must be")
+  options(old)
+})

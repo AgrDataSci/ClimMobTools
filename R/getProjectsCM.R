@@ -100,7 +100,7 @@ getProjectsCM = function(key, server = "climmob3", ...){
   
   url = .set_url(server, extension = "readProjects?Apikey=")
   
-  dat = .get_cm_json(url, query = list(Apikey = key))
+  dat = .get_cm_json(url, query = list(Apikey = key), on_timeout = "error")
   
   dat = jsonlite::fromJSON(dat)
   
