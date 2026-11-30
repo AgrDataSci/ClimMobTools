@@ -263,11 +263,16 @@
 #' @param has_data optional function without arguments, called once after
 #'  the first notice. When it returns FALSE the project has nothing to
 #'  export, the helper stops waiting and returns NULL
+#' @param on_timeout what to do when the export is still not ready after
+#'  all tries. "error" stops, "try-error" returns the object that
+#'  \code{try()} would return, so loops over many projects keep going
 #' @noRd
 .get_cm_json = function(url, query,
                         tries = getOption("ClimMobTools.tries", 10),
                         wait = getOption("ClimMobTools.wait", 30),
-                        has_data = NULL) {
+                        has_data = NULL,
+                        on_timeout = getOption("ClimMobTools.on_timeout", "error")) {
+  on_timeout = .check_on_timeout(on_timeout)
   for (attempt in seq_len(tries)) {
     txt = .cm_request(url, query)
     if (isTRUE(jsonlite::validate(txt))) {
@@ -288,9 +293,34 @@
       Sys.sleep(wait)
     }
   }
-  stop("ClimMob is still preparing the data after ", tries, " attempts. ",
-       "Try again in a few minutes, or raise options(ClimMobTools.tries) ",
-       "or options(ClimMobTools.wait).", call. = FALSE)
+  msg = paste0("ClimMob is still preparing the data after ", tries,
+               " attempts. Try again in a few minutes, or raise ",
+               "options(ClimMobTools.tries) or options(ClimMobTools.wait).")
+  if (on_timeout == "try-error") {
+    message(msg, " Returning a try-error and moving on.")
+    return(.as_try_error(msg))
+  }
+  stop(msg, call. = FALSE)
+}
+
+#' Validate the ClimMobTools.on_timeout option
+#' @noRd
+.check_on_timeout = function(x) {
+  if (!is.character(x) || length(x) != 1 || !x %in% c("error", "try-error")) {
+    stop("options(ClimMobTools.on_timeout) must be \"error\" or \"try-error\".",
+         call. = FALSE)
+  }
+  x
+}
+
+#' Build the object that try() returns for an error with this message
+#' so that inherits(x, "try-error") and attr(x, "condition") work as usual
+#' @noRd
+.as_try_error = function(msg) {
+  cond = simpleError(msg)
+  structure(paste0("Error : ", msg, "\n"),
+            class = "try-error",
+            condition = cond)
 }
 
 # Session cache for the project list, so that a loop over many projects
@@ -311,7 +341,8 @@
     return(hit$status)
   }
   url = .set_url(server, extension = "readProjects?Apikey=")
-  dat = jsonlite::fromJSON(.get_cm_json(url, query = list(Apikey = key)))
+  dat = jsonlite::fromJSON(.get_cm_json(url, query = list(Apikey = key),
+                                        on_timeout = "error"))
   status = NULL
   if (length(dat) > 0 && "project_regstatus" %in% names(dat)) {
     status = data.frame(project_code = dat$project_cod,

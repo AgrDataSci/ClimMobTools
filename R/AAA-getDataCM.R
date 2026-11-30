@@ -25,6 +25,8 @@
 #' 
 #' A project without registered participants has no data to export. When ClimMob answers with the notice that the export is being built, the function checks once whether the project has registered participants, from its registration status and its registry. When it has none, the function returns an empty list with a message instead of waiting. The project list used for this check is kept for \code{getOption("ClimMobTools.cache", 600)} seconds, so a loop over many projects requests it only once.
 #' 
+#' When the export is still not ready after all attempts, the function stops with an error. For loops over many projects, set \code{options(ClimMobTools.on_timeout = "try-error")}. The function then returns the same object as \code{try(getDataCM(...), silent = TRUE)}, with a message, and the loop moves on. Find these projects afterwards with \code{inherits(x, "try-error")}.
+#' 
 #' @examplesIf interactive()
 #' 
 #' # This function only works with an API key
@@ -45,6 +47,19 @@
 #'           userowner = "gosset",
 #'           server = "climmob3",
 #'           pivot.wider = FALSE)
+#' 
+#' # in a loop over many projects, return a try-error instead of
+#' # stopping when ClimMob does not finish an export in time
+#' options(ClimMobTools.on_timeout = "try-error")
+#' 
+#' x = getDataCM(key = my_key,
+#'               project = "breadwheat",
+#'               userowner = "gosset",
+#'               server = "climmob3")
+#' 
+#' inherits(x, "try-error")
+#' 
+#' options(ClimMobTools.on_timeout = "error")
 #' 
 #' @importFrom httr accept_json content RETRY
 #' @importFrom jsonlite fromJSON
@@ -67,6 +82,11 @@ getDataCM = function(key,
                         has_data = function() {
                           .project_has_data(key, project, userowner, server)
                         })
+  
+  # export not ready after all tries and options(ClimMobTools.on_timeout = "try-error")
+  if (inherits(cmdata, "try-error")) {
+    return(cmdata)
+  }
   
   # no registered participants, so the project has no data to export
   if (is.null(cmdata)) {
