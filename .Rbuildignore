@@ -15,3 +15,5 @@
 ^LICENSE\.md$
 ^\.github$
 ^AGENTS\.md$
+^CITATION\.cff$
+^\.zenodo\.json$
