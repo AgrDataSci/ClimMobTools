@@ -327,7 +327,6 @@
 #' @param pivot.wider logical, if \code{TRUE} return a wider object 
 #'  where each tricot package is a row
 #' @param ... additional arguments passed to methods
-#' @importFrom methods as
 #' @method as.data.frame CM_list
 #' @export
 as.data.frame.CM_list = function(x, 
