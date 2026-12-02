@@ -135,7 +135,7 @@ are accepted for compatibility and ignored with a warning</p></dd>
     <div id="value">
     <h2>Value</h2>
     <p>A data.frame with one row per package and the columns item_A,
-item_B, ...</p>
+ item_B, ...</p>
     </div>
     <div id="details">
     <h2>Details</h2>
@@ -153,7 +153,9 @@ reproducible.</p>
     </div>
     <div id="references">
     <h2>References</h2>
-    <p>Bailey and Cameron (2004). Combinations of optimal designs.
+    <p>Bailey R. A. and Cameron P. J. (2009). Combinatorics of optimal designs.
+  In Surveys in Combinatorics 2009, London Mathematical Society Lecture
+  Note Series 365. Cambridge University Press.
   <a href="https://webspace.maths.qmul.ac.uk/l.h.soicher/designtheory.org/library/preprints/optimal.pdf" class="external-link">https://webspace.maths.qmul.ac.uk/l.h.soicher/designtheory.org/library/preprints/optimal.pdf</a></p>
     </div>
     <div id="author">
@@ -163,17 +165,34 @@ reproducible.</p>
 
     <div id="ref-examples">
     <h2>Examples</h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">design</span> <span class="op">=</span> <span class="fu">randomize</span><span class="op">(</span>npackages <span class="op">=</span> <span class="fl">20</span>,</span>
-<span>                   itemnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"grape"</span>, <span class="st">"mango"</span>, <span class="st">"orange"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">design</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># limited availability of some items</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu">randomize</span><span class="op">(</span>npackages <span class="op">=</span> <span class="fl">20</span>,</span>
-<span>          itemnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"grape"</span>, <span class="st">"mango"</span>, <span class="st">"orange"</span><span class="op">)</span>,</span>
-<span>          availability <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">8</span>, <span class="fl">50</span>, <span class="fl">50</span>, <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span>
-<span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">design</span> <span class="op">=</span> <span class="fu">randomize</span><span class="op">(</span>npackages <span class="op">=</span> <span class="fl">20</span>,</span></span>
+<span class="r-in"><span>                   itemnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"grape"</span>, <span class="st">"mango"</span>, <span class="st">"orange"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">design</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  apple banana  grape  mango orange </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     12     12     12     12     12 </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># limited availability of some items</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">randomize</span><span class="op">(</span>npackages <span class="op">=</span> <span class="fl">20</span>,</span></span>
+<span class="r-in"><span>          itemnames <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"grape"</span>, <span class="st">"mango"</span>, <span class="st">"orange"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>          availability <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">8</span>, <span class="fl">50</span>, <span class="fl">50</span>, <span class="fl">50</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     item_A item_B item_C</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      &lt;chr&gt;  &lt;chr&gt;  &lt;chr&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1:  orange banana  mango</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2:   apple  grape orange</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3:   grape  mango  apple</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4:  banana orange  grape</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5:   mango  apple orange</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---                     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16:  grape orange banana</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17: banana orange  mango</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18:  mango  grape orange</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19: orange  mango  grape</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20:  grape orange  mango</span>
+<span class="r-in"><span></span></span>
+</code></pre></div>
     </div>
   </div>
   <div class="col-md-3 hidden-xs hidden-sm" id="pkgdown-sidebar">

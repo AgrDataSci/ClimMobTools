@@ -25,6 +25,29 @@ combining question descriptors from the registry and assessments. This function
 harmonizes variable names and assigns relevant descriptions, value types, and
 placeholders for ontology and controlled vocabularies.
 }
+\examples{
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+library("ClimMobTools")
+# a demo key with read access to the public 'breadwheat' project;
+# for your own projects use Sys.getenv("CLIMMOB_KEY")
+my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
+
+cm = getDataCM(key = my_key,
+               project = "breadwheat",
+               userowner = "gosset",
+               server = "climmob3",
+               as.data.frame = FALSE)
+
+ranks = exportTricotRanks(cm)
+traits = exportMeasuredTraits(cm)
+blocks = exportBlockData(cm)
+
+exportVariablesDescription(cm,
+                           tricot_ranks = ranks,
+                           measured_traits = traits,
+                           block_data = blocks)
+\dontshow{\}) # examplesIf}
+}
 \seealso{
 Other export functions: 
 \code{\link{exportBlockData}()},

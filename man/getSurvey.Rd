@@ -4,50 +4,56 @@
 \alias{getSurvey}
 \title{Retrieve survey questions from a ClimMob project}
 \usage{
-getSurvey(key, userowner, project, language)
+getSurvey(key, project, userowner, language, server = "climmob3")
 }
 \arguments{
 \item{key}{character, the user's API key}
 
-\item{userowner}{character, username of project's owner}
-
 \item{project}{character, the project id}
 
-\item{language}{Character. Language code for the questionnaire}
+\item{userowner}{character, username of project's owner}
+
+\item{language}{character, the language code of the questionnaire,
+for example \code{"en"}}
+
+\item{server}{character, to indicate from which server the data will be retrieved. See details}
 }
 \value{
-A data frame containing the survey questions associated with the
-specified project and language. Returns \code{NULL} if the request fails.
+A data frame with the survey questions of the project in the
+ requested language. Returns \code{NULL}, with a message, when the request
+ fails, for example for an invalid project, an unsupported language or a
+ server error.
 }
 \description{
 Retrieves the list of survey questions associated with a ClimMob project
-using the ClimMob API. The function sends a request to the
-\code{getListOfQuestionsByProject} endpoint and returns the survey
-questions as a data frame.
-
+using the ClimMob API endpoint \code{getListOfQuestionsByProject}, and
+returns them as a data frame.
+}
+\details{
 This function is useful for extracting questionnaire structures used in
 ClimMob projects, which can then be used for documentation, translation,
 validation, or integration into analysis pipelines.
 
-If the API request fails (e.g., invalid project, unsupported language,
-or server error), the function prints a message and returns \code{NULL}
-instead of terminating the R session.
-}
-\details{
-The function queries the ClimMob API endpoint:
-\url{https://1000farms.climmob.net/api/getListOfQuestionsByProject}.
 
-The API response is returned as JSON and parsed into an R data frame.
-If the server returns an error or invalid JSON, the function reports
-the issue and safely returns \code{NULL}.
+\code{server}: the default server is "climmob3" used for clients of
+\url{https://climmob.net/climmob3/}, other options are "1000farms",
+"avisa", "rtb", "testing", or the URL of another ClimMob server.
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # This function only works with an API key
 # the API key can be obtained from your ClimMob account
- 
+
 library("ClimMobTools")
+# a demo key with read access to the public 'breadwheat' project;
+# for your own projects use Sys.getenv("CLIMMOB_KEY")
 my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
+
+getSurvey(key = my_key,
+          project = "breadwheat",
+          userowner = "gosset",
+          language = "en",
+          server = "climmob3")
 \dontshow{\}) # examplesIf}
 }
 \seealso{

@@ -48,7 +48,7 @@ are accepted for compatibility and ignored with a warning}
 }
 \value{
 A data.frame with one row per package and the columns item_A,
-item_B, ...
+ item_B, ...
 }
 \description{
 Generate a sequentially balanced incomplete block design for tricot
@@ -86,7 +86,9 @@ randomize(npackages = 20,
 
 }
 \references{
-Bailey and Cameron (2004). Combinations of optimal designs.
+Bailey R. A. and Cameron P. J. (2009). Combinatorics of optimal designs.
+  In Surveys in Combinatorics 2009, London Mathematical Society Lecture
+  Note Series 365. Cambridge University Press.
   \url{https://webspace.maths.qmul.ac.uk/l.h.soicher/designtheory.org/library/preprints/optimal.pdf}
 }
 \author{
