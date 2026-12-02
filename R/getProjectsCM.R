@@ -68,10 +68,9 @@
 #' @param server character, to indicate from which server the data will be retrieved. See details
 #' @param ... additional arguments passed to methods. See details
 #' @details 
-#' \code{server}: the default server is "climmob" used for clients of 
-#' \url{https://climmob.net/climmob3/}, other options are:
-#' 
-#'  "1000farms" for clients of \url{https://1000farms.climmob.net/} 
+#' \code{server}: the default server is "climmob3" used for clients of 
+#' \url{https://climmob.net/climmob3/}, other options are "1000farms",
+#' "avisa", "rtb", "testing", or the URL of another ClimMob server.
 #' 
 #' @return A data.frame with the variables:
 #' \item{project_id}{the ClimMob single id in the server database}
@@ -89,6 +88,8 @@
 #' # the API key can be obtained from your ClimMob account
 #' 
 #' library("ClimMobTools")
+#' # a demo key with read access to the public 'breadwheat' project;
+#' # for your own projects use Sys.getenv("CLIMMOB_KEY")
 #' my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
 #' 
 #' getProjectsCM(key = my_key, server = "climmob3")
@@ -105,7 +106,8 @@ getProjectsCM = function(key, server = "climmob3", ...){
   dat = jsonlite::fromJSON(dat)
   
   if (length(dat) == 0) {
-    return(cat("No project associated with this API key \n"))
+    message("No project associated with this API key")
+    return(invisible(NULL))
   }
   
   owner = dat$owner

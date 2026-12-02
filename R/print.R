@@ -2,7 +2,9 @@
 #' @export
 print.CM_df = function(x, ...){
   
-  x = as.data.frame(x, stringAsFactor = FALSE)
+  obj = x
+  
+  x = as.data.frame(x, stringsAsFactors = FALSE)
   
   classes = lapply(x, function(y){
     class(y)
@@ -55,6 +57,8 @@ print.CM_df = function(x, ...){
   }
   
   print(toprint)
+  
+  invisible(obj)
   
 }
 

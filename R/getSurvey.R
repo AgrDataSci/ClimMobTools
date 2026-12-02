@@ -1,124 +1,82 @@
 #' Retrieve survey questions from a ClimMob project
 #'
 #' Retrieves the list of survey questions associated with a ClimMob project
-#' using the ClimMob API. The function sends a request to the
-#' \code{getListOfQuestionsByProject} endpoint and returns the survey
-#' questions as a data frame.
+#' using the ClimMob API endpoint \code{getListOfQuestionsByProject}, and
+#' returns them as a data frame.
 #'
 #' This function is useful for extracting questionnaire structures used in
 #' ClimMob projects, which can then be used for documentation, translation,
 #' validation, or integration into analysis pipelines.
 #'
-#' If the API request fails (e.g., invalid project, unsupported language,
-#' or server error), the function prints a message and returns \code{NULL}
-#' instead of terminating the R session.
 #' @family GET functions
 #' @inheritParams getDataCM
-#' @param language Character. Language code for the questionnaire
-#' @return A data frame containing the survey questions associated with the
-#' specified project and language. Returns \code{NULL} if the request fails.
+#' @param language character, the language code of the questionnaire,
+#'  for example \code{"en"}
+#' @return A data frame with the survey questions of the project in the
+#'  requested language. Returns \code{NULL}, with a message, when the request
+#'  fails, for example for an invalid project, an unsupported language or a
+#'  server error.
 #'
 #' @details
-#' The function queries the ClimMob API endpoint:
-#' \url{https://1000farms.climmob.net/api/getListOfQuestionsByProject}.
-#'
-#' The API response is returned as JSON and parsed into an R data frame.
-#' If the server returns an error or invalid JSON, the function reports
-#' the issue and safely returns \code{NULL}.
+#' \code{server}: the default server is "climmob3" used for clients of
+#' \url{https://climmob.net/climmob3/}, other options are "1000farms",
+#' "avisa", "rtb", "testing", or the URL of another ClimMob server.
 #'
 #' @examplesIf interactive()
 #' # This function only works with an API key
 #' # the API key can be obtained from your ClimMob account
-#'  
-#' library("ClimMobTools")
-#' my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
-#' 
-#' @importFrom httr GET status_code http_status content
-#' @importFrom jsonlite toJSON fromJSON
 #'
+#' library("ClimMobTools")
+#' # a demo key with read access to the public 'breadwheat' project;
+#' # for your own projects use Sys.getenv("CLIMMOB_KEY")
+#' my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
+#'
+#' getSurvey(key = my_key,
+#'           project = "breadwheat",
+#'           userowner = "gosset",
+#'           language = "en",
+#'           server = "climmob3")
+#'
+#' @importFrom jsonlite toJSON fromJSON
 #' @export
-getSurvey = function(key, userowner, project, language) {
-  url = "https://1000farms.climmob.net/api/getListOfQuestionsByProject"
-  
-  body_list = list(
-    user_owner = userowner,
-    project_cod = project,
-    lang_code = language
-  )
-  
-  payload = list(
-    Apikey = key,
-    Body = jsonlite::toJSON(body_list, auto_unbox = TRUE)
-  )
-  
-  tryCatch({
-    response = httr::GET(url, query = payload)
-    
-    # Check HTTP status
-    if (httr::status_code(response) >= 400) {
-      status = httr::http_status(response)
-      content_text = httr::content(response, as = "text", encoding = "UTF-8")
-      
-      message("HTTP error ", httr::status_code(response), ": ", status$reason)
-      
-      if (nchar(content_text) > 0) {
-        parsed_error = tryCatch(
-          jsonlite::fromJSON(content_text),
-          error = function(e) NULL
-        )
-        
-        if (!is.null(parsed_error)) {
-          print(parsed_error)
-        } else {
-          message("Server response: ", content_text)
-        }
-      }
-      
-      return(NULL)
-    }
-    
-    # Read response text
-    json_text = httr::content(response, as = "text", encoding = "UTF-8")
-    
-    if (nchar(json_text) == 0) {
-      message("Error: empty response from server.")
-      return(NULL)
-    }
-    
-    # Decode JSON safely
-    data = tryCatch(
-      jsonlite::fromJSON(json_text, flatten = TRUE),
-      error = function(e) {
-        message("Error decoding JSON: ", conditionMessage(e))
-        message("Server response: ", json_text)
-        return(NULL)
-      }
-    )
-    
-    if (is.null(data)) {
-      return(NULL)
-    }
-    
-    # Optional: if API returns an error object instead of a table
-    if (!is.data.frame(data) && !is.list(data)) {
-      message("Error: unexpected JSON format.")
-      return(NULL)
-    }
-    
-    output = as.data.frame(data)
-    return(output)
-    
-  }, error = function(e) {
-    msg = conditionMessage(e)
-    
-    if (grepl("Timeout", msg, ignore.case = TRUE)) {
-      message("Error: request timed out.")
-    } else if (grepl("refused", msg, ignore.case = TRUE)) {
-      message("Error: connection refused.")
-    } else {
-      message("General error: ", msg)
-    }
-    
+getSurvey = function(key, project, userowner, language, server = "climmob3") {
+
+  url = .set_url(server, extension = "getListOfQuestionsByProject")
+
+  body = jsonlite::toJSON(list(user_owner = userowner,
+                               project_cod = project,
+                               lang_code = language),
+                          auto_unbox = TRUE)
+
+  r = tryCatch(.cm_get(url, query = list(Apikey = key, Body = body)),
+               error = function(e) {
+                 message("Could not reach ClimMob: ", conditionMessage(e))
+                 NULL
+               })
+
+  if (is.null(r)) {
     return(NULL)
-  })
+  }
+
+  if (r$status >= 400) {
+    message("ClimMob returned HTTP ", r$status, ": ",
+            substr(trimws(r$txt), 1, 200))
+    return(NULL)
+  }
+
+  if (nchar(r$txt) == 0 || !isTRUE(jsonlite::validate(r$txt))) {
+    message("ClimMob returned an unexpected response: ",
+            substr(trimws(r$txt), 1, 200))
+    return(NULL)
+  }
+
+  data = jsonlite::fromJSON(r$txt, flatten = TRUE)
+
+  if (!is.data.frame(data) && !is.list(data)) {
+    message("ClimMob returned an unexpected JSON format.")
+    return(NULL)
+  }
+
+  as.data.frame(data)
+
 }

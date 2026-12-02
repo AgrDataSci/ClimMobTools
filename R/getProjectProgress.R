@@ -8,10 +8,9 @@
 #' @return A list with number of submissions per assessment and 
 #'  submissions per assessment per enumerator
 #' @details 
-#' \code{server}: the default server is "climmob" used for clients of 
-#' \url{https://climmob.net/climmob3/}, other options are:
-#' 
-#'  "1000farms" for clients of \url{https://1000farms.climmob.net/} 
+#' \code{server}: the default server is "climmob3" used for clients of 
+#' \url{https://climmob.net/climmob3/}, other options are "1000farms",
+#' "avisa", "rtb", "testing", or the URL of another ClimMob server.
 #'  
 #' @details 
 #' When the export is still not ready after all attempts, the function stops with an error, or returns a try-error when \code{options(ClimMobTools.on_timeout = "try-error")}. See \code{\link{getDataCM}}.
@@ -20,6 +19,8 @@
 #' # the API key can be obtained from your ClimMob account
 #'  
 #' library("ClimMobTools")
+#' # a demo key with read access to the public 'breadwheat' project;
+#' # for your own projects use Sys.getenv("CLIMMOB_KEY")
 #' my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
 #' 
 #' getProjectProgress(key = my_key,

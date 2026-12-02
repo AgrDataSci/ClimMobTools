@@ -28,3 +28,20 @@ test_that("projects carry their registration and assessment status", {
   expect_equal(p$registration_status, c(0L, 2L))
   expect_equal(p$assessment_status, c(0L, 1L))
 })
+
+test_that("a key without projects gives a message and returns NULL", {
+  local_mocked_bindings(.cm_get = function(url, query) {
+    list(status = 200L, txt = "[]")
+  })
+  expect_message(p <- getProjectsCM("key"), "No project")
+  expect_null(p)
+})
+
+test_that("print returns a CM_df object invisibly", {
+  x = data.frame(a = 1:3, b = c("x", "y", "z"))
+  class(x) = union("CM_df", class(x))
+  out = NULL
+  utils::capture.output(out <- withVisible(print(x)))
+  expect_false(out$visible)
+  expect_identical(out$value, x)
+})

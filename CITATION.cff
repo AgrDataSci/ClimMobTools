@@ -5,7 +5,11 @@ message: >-
 type: software
 title: "ClimMobTools: API Client for the 'ClimMob' Platform"
 version: 1.9.0
+doi: 10.5281/zenodo.6135962
 identifiers:
+  - type: doi
+    value: 10.5281/zenodo.6135962
+    description: Zenodo concept DOI, resolves to the latest version
   - type: doi
     value: 10.32614/CRAN.package.ClimMobTools
     description: CRAN DOI

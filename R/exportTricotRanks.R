@@ -15,6 +15,20 @@
 #' @return A data frame in long format containing tricot rankings, 
 #' with one row per genotype and trait, including the block identifier, 
 #' plot label (A/B/C), genotype name, trait label, and assigned rank position. 
+#' @examplesIf interactive()
+#' library("ClimMobTools")
+#' # a demo key with read access to the public 'breadwheat' project;
+#' # for your own projects use Sys.getenv("CLIMMOB_KEY")
+#' my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
+#'
+#' cm = getDataCM(key = my_key,
+#'                project = "breadwheat",
+#'                userowner = "gosset",
+#'                server = "climmob3",
+#'                as.data.frame = FALSE)
+#'
+#' exportTricotRanks(cm)
+#' 
 #' @export
 exportTricotRanks = function(x, 
                              pattern = c("_pos", "_neg"),

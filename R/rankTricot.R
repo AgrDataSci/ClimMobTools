@@ -55,7 +55,12 @@ rankTricot = function(data,
                       validate.rankings = FALSE,
                       additional.rank = NULL, 
                       ...) {
-  
+
+  if (!requireNamespace("PlackettLuce", quietly = TRUE)) {
+    stop("rankTricot() needs the package 'PlackettLuce'; please install it",
+         call. = FALSE)
+  }
+
   # if tibble coerce into a data.frame
   if (.is_tibble(data)) {
     data = as.data.frame(data, stringsAsFactors = FALSE)
