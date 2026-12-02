@@ -40,3 +40,6 @@ vignettes/*.tex
 logo.svg
 dev/
 
+
+# LaTeX logs from the paper
+inst/paper/*.log

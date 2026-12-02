@@ -12,6 +12,20 @@
 #' @return A data frame of class \code{CM_df} with one row per genotype observation,
 #'   including block ID, plot, genotype name, collection moment, trait name, value,
 #'   and value type. Returns an empty \code{CM_df} if no measured traits are present.
+#' @examplesIf interactive()
+#' library("ClimMobTools")
+#' # a demo key with read access to the public 'breadwheat' project;
+#' # for your own projects use Sys.getenv("CLIMMOB_KEY")
+#' my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
+#'
+#' cm = getDataCM(key = my_key,
+#'                project = "breadwheat",
+#'                userowner = "gosset",
+#'                server = "climmob3",
+#'                as.data.frame = FALSE)
+#'
+#' exportMeasuredTraits(cm)
+#' 
 #' @export
 exportMeasuredTraits = function(x){
   

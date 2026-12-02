@@ -1,45 +1,10 @@
-ClimMobTools (development version)
-==================================
-
-### BUG FIXES
-
-* `getDataCM()`, `getProjectProgress()` and `getProjectsCM()` no longer
-  fail with "lexical error: invalid char in json text" while 'ClimMob' is
-  still building a project's data export. They wait and try again, up to
-  `getOption("ClimMobTools.tries", 10)` times with
-  `getOption("ClimMobTools.wait", 30)` seconds between requests. Other
-  non-JSON responses, such as an invalid API key, now give a clear error.
-* `getDataCM()` and `getProjectProgress()` no longer wait for an export that
-  will never come. When 'ClimMob' answers with the notice that the export is
-  being built, they check once whether the project has registered
-  participants, first from its registration status and then from its
-  registry (`readRegistryData`). A project without any returns the usual
-  "no associated data" result. This covers projects where registration
-  never started and projects where it is open with no submissions. The
-  project list behind the status check is cached for
-  `getOption("ClimMobTools.cache", 600)` seconds, so loops over many
-  projects request it once.
-
-### NEW FEATURES
-
-* New option `ClimMobTools.on_timeout`. With
-  `options(ClimMobTools.on_timeout = "try-error")`, `getDataCM()` and
-  `getProjectProgress()` return the same object as `try(..., silent = TRUE)`
-  when the export is still not ready after all attempts, so long loops over
-  projects keep going. Find those projects with `inherits(x, "try-error")`.
-  The default, `"error"`, keeps stopping as before.
-* `getProjectsCM()` returns `registration_status` and `assessment_status`
-  (0 not started, 1 open, 2 closed), so projects without data can be
-  dropped before downloading.
-* Examples use the public `breadwheat` project on the `climmob3` server.
-
-ClimMobTools 1.9.0 (2026-10-31)
+ClimMobTools 1.9.0 (2026-12-02)
 =========================
 
 This release introduces a new trial design algorithm, removes four
-dependencies and fixes a bug that stopped the development version from
-installing. Designs from `randomise()` differ from earlier versions for the
-same seed.
+dependencies, keeps downloads going while 'ClimMob' builds a data export,
+and fixes a bug that stopped the development version from installing.
+Designs from `randomise()` differ from earlier versions for the same seed.
 
 ### NEW FEATURES
 
@@ -51,7 +16,19 @@ same seed.
   `ridge`, `polish` and `schedule`. Arguments of the previous algorithm,
   such as `comp`, are ignored with a warning.
 * `getSurvey()` retrieves the survey questions of a 'ClimMob' project in a
-  given language.
+  given language. It takes `key`, `project`, `userowner`, `language` and
+  `server` in the same order as `getDataCM()`, works with any 'ClimMob'
+  server, and returns `NULL` with a message when the request fails.
+* New option `ClimMobTools.on_timeout`. With
+  `options(ClimMobTools.on_timeout = "try-error")`, `getDataCM()` and
+  `getProjectProgress()` return the same object as `try(..., silent = TRUE)`
+  when the export is still not ready after all attempts, so long loops over
+  projects keep going. Find those projects with `inherits(x, "try-error")`.
+  The default, `"error"`, keeps stopping as before.
+* `getProjectsCM()` returns `registration_status` and `assessment_status`
+  (0 not started, 1 open, 2 closed), so projects without data can be
+  dropped before downloading.
+* Examples use the public `breadwheat` project on the `climmob3` server.
 
 ### DEPENDENCIES
 
@@ -72,12 +49,33 @@ same seed.
 
 ### BUG FIXES
 
+* `getDataCM()`, `getProjectProgress()` and `getProjectsCM()` no longer
+  fail with "lexical error: invalid char in json text" while 'ClimMob' is
+  still building a project's data export. They wait and try again, up to
+  `getOption("ClimMobTools.tries", 10)` times with
+  `getOption("ClimMobTools.wait", 30)` seconds between requests. Other
+  non-JSON responses, such as an invalid API key, now give a clear error.
+* `getDataCM()` and `getProjectProgress()` no longer wait for an export that
+  will never come. When 'ClimMob' answers with the notice that the export is
+  being built, they check once whether the project has registered
+  participants, first from its registration status and then from its
+  registry (`readRegistryData`). A project without any returns the usual
+  "no associated data" result. This covers projects where registration
+  never started and projects where it is open with no submissions. The
+  project list behind the status check is cached for
+  `getOption("ClimMobTools.cache", 600)` seconds, so loops over many
+  projects request it once.
 * `getDataCM()` and `getProjectProgress()` build the request body with
   'jsonlite', so quotes in project codes or user names no longer break the
   request, and stop with a clear message when the server returns an error
   status instead of failing while parsing the response.
 * Removed scratch code at the end of `R/getSurvey.R` that ran when the
   package was loaded.
+* `rankTricot()` stops with a clear message when 'PlackettLuce' is not
+  installed. 'PlackettLuce' is a suggested package.
+* `getProjectsCM()` reports a key without projects with a message and
+  returns `NULL` invisibly, instead of printing with `cat()`.
+* `print()` on 'CM_df' objects returns the object invisibly.
 
 ### TESTS AND DOCUMENTATION
 
@@ -91,6 +89,17 @@ same seed.
   Added tests for `rmGeoIdentity()`.
 * Added an R CMD check workflow for Linux, macOS and Windows, and
   `AGENTS.md`, a guide for AI agents working on the package.
+* Examples for the `export*()` functions. Examples that call the API use
+  the demo key of the public 'breadwheat' project and run only in
+  interactive sessions.
+* The vignette makes a single request to 'ClimMob' and is shown without
+  running when the server is busy or 'PlackettLuce' is missing, so it never
+  waits for an export during the package build.
+* The help pages list all 'ClimMob' servers and give "climmob3" as the
+  default. Corrected the Bailey and Cameron (2009) reference in
+  `randomise()`.
+* Added `CITATION.cff` and `.zenodo.json`. Every release is archived on
+  Zenodo, <https://doi.org/10.5281/zenodo.6135962>.
 
 ClimMobTools 1.8.2 (2025-11-26)
 =========================

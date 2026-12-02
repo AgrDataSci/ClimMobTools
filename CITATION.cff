@@ -1,0 +1,106 @@
+cff-version: 1.2.0
+message: >-
+  If you use ClimMobTools, please cite the ClimMob paper
+  (preferred-citation) and the version of the package you used.
+type: software
+title: "ClimMobTools: API Client for the 'ClimMob' Platform"
+version: 1.9.0
+doi: 10.5281/zenodo.6135962
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.6135962
+    description: Zenodo concept DOI, resolves to the latest version
+  - type: doi
+    value: 10.32614/CRAN.package.ClimMobTools
+    description: CRAN DOI
+abstract: >-
+  API client for ClimMob, an open source software for decentralized
+  large-N trials with the tricot approach (triadic comparison of
+  technology options). ClimMobTools lets project managers retrieve,
+  explore and analyse their ClimMob data in R, export tidy tables for
+  analysis and data publication, design trials with sequentially balanced
+  incomplete blocks, and protect the privacy of participants' locations
+  before data are shared.
+authors:
+  - family-names: de Sousa
+    given-names: Kauê
+    email: desousa.kaue@gmail.com
+    orcid: "https://orcid.org/0000-0002-7571-7845"
+    affiliation: Bioversity International
+  - family-names: van Etten
+    given-names: Jacob
+    orcid: "https://orcid.org/0000-0001-7554-2558"
+    affiliation: Bioversity International
+  - family-names: Madriz
+    given-names: Brandon
+    affiliation: MrBot Software Solutions
+contact:
+  - family-names: de Sousa
+    given-names: Kauê
+    email: desousa.kaue@gmail.com
+    orcid: "https://orcid.org/0000-0002-7571-7845"
+repository: "https://CRAN.R-project.org/package=ClimMobTools"
+repository-code: "https://github.com/AgrDataSci/ClimMobTools"
+url: "https://agrdatasci.github.io/ClimMobTools/"
+license: MIT
+keywords:
+  - R
+  - API client
+  - ClimMob
+  - tricot
+  - citizen science
+  - crowdsourcing
+  - on-farm trials
+  - experimental design
+preferred-citation:
+  type: article
+  title: "ClimMob: Software to support experimental citizen science in agriculture"
+  authors:
+    - family-names: Quirós
+      given-names: Carlos
+    - family-names: de Sousa
+      given-names: Kauê
+      orcid: "https://orcid.org/0000-0002-7571-7845"
+    - family-names: Steinke
+      given-names: Jonathan
+      orcid: "https://orcid.org/0000-0001-5742-702X"
+    - family-names: Madriz
+      given-names: Brandon
+    - family-names: Laporte
+      given-names: Marie-Angélique
+    - family-names: Arnaud
+      given-names: Elizabeth
+    - family-names: Manners
+      given-names: Rhys
+    - family-names: Ortiz-Crespo
+      given-names: Berta
+    - family-names: Müller
+      given-names: Anna
+    - family-names: van Etten
+      given-names: Jacob
+      orcid: "https://orcid.org/0000-0001-7554-2558"
+  journal: Computers and Electronics in Agriculture
+  publisher:
+    name: Elsevier
+  year: 2024
+  volume: 217
+  start: 108539
+  doi: 10.1016/j.compag.2023.108539
+  url: "https://doi.org/10.1016/j.compag.2023.108539"
+references:
+  - type: article
+    title: >-
+      First experiences with a novel farmer citizen science approach:
+      crowdsourcing participatory variety selection through on-farm
+      triadic comparisons of technologies (tricot)
+    authors:
+      - family-names: van Etten
+        given-names: Jacob
+      - name: et al.
+    journal: Experimental Agriculture
+    year: 2019
+    volume: 55
+    issue: S1
+    start: 275
+    end: 296
+    doi: 10.1017/S0014479716000739

@@ -19,7 +19,9 @@
 #' \item{variable}{the variable name}
 #' \item{value}{the value for each variable}
 #' @details 
-#' \code{server}: options are: "climmob" or "1000farms" 
+#' \code{server}: the default server is "climmob3" used for clients of 
+#' \url{https://climmob.net/climmob3/}, other options are "1000farms",
+#' "avisa", "rtb", "testing", or the URL of another ClimMob server.
 #' 
 #' ClimMob builds a project's data export the first time it is requested, or after new data arrive. While it does so, the function waits and asks again, up to \code{getOption("ClimMobTools.tries", 10)} times with \code{getOption("ClimMobTools.wait", 30)} seconds between requests.
 #' 
@@ -33,6 +35,8 @@
 #' # the API key can be obtained from your ClimMob account
 #'  
 #' library("ClimMobTools")
+#' # a demo key with read access to the public 'breadwheat' project;
+#' # for your own projects use Sys.getenv("CLIMMOB_KEY")
 #' my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
 #' 
 #' getDataCM(key = my_key,

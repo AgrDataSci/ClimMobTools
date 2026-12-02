@@ -6,6 +6,7 @@ ClimMobTools
 [![CRAN](https://www.r-pkg.org/badges/version/ClimMobTools)](https://cran.r-project.org/package=ClimMobTools)
 [![CRAN checks](https://badges.cranchecks.info/worst/ClimMobTools.svg)](https://cran.r-project.org/web/checks/check_results_ClimMobTools.html)
 [![Downloads](https://cranlogs.r-pkg.org/badges/ClimMobTools)](https://cran.r-project.org/package=ClimMobTools)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.6135962.svg)](https://doi.org/10.5281/zenodo.6135962)
 [![R-CMD-check](https://github.com/AgrDataSci/ClimMobTools/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/AgrDataSci/ClimMobTools/actions/workflows/R-CMD-check.yaml)
 [![ProjStatus](https://www.repostatus.org/badges/latest/active.svg)](https://www.repostatus.org/#active)
 [![Lifecycle](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
@@ -63,7 +64,7 @@ vignette("Overview", package = "ClimMobTools")
 
   - License: MIT.
 
-  - Get citation information for *ClimMobTools* in R by typing `citation(package = "ClimMobTools")`.
+  - Get citation information for *ClimMobTools* in R by typing `citation(package = "ClimMobTools")`. Every release is archived on Zenodo, and <https://doi.org/10.5281/zenodo.6135962> always resolves to the latest version.
 
   - You are welcome to contribute to the *ClimMobTools* project. Please read our [contribution guidelines](CONTRIBUTING.md).
 

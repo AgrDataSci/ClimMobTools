@@ -1,0 +1,65 @@
+{
+  "upload_type": "software",
+  "title": "ClimMobTools: API Client for the 'ClimMob' Platform",
+  "version": "1.9.0",
+  "description": "<p>API client for ClimMob, an open source software for decentralized large-N trials with the tricot approach (triadic comparison of technology options). ClimMobTools lets project managers retrieve, explore and analyse their ClimMob data in R, export tidy tables for analysis and data publication, design trials with sequentially balanced incomplete blocks, and protect the privacy of participants' locations before data are shared.</p><p>Version 1.9.0 introduces a new trial design algorithm by Jacob van Etten in randomise(). The design is sequentially balanced, so it stays close to balanced when only the first packages are distributed or returned. Designs differ from earlier versions for the same seed. The new algorithm uses base R only, which removes four dependencies. getSurvey() retrieves the survey questions of a project. getDataCM(), getProjectProgress() and getProjectsCM() now wait while ClimMob builds a data export, return an empty result for projects without registered participants, and can return a try-error instead of stopping so long loops over projects keep going. getProjectsCM() reports the registration and assessment status of each project. See NEWS.md for details.</p>",
+  "creators": [
+    {
+      "name": "de Sousa, Kauê",
+      "affiliation": "Bioversity International",
+      "orcid": "0000-0002-7571-7845"
+    },
+    {
+      "name": "van Etten, Jacob",
+      "affiliation": "Bioversity International",
+      "orcid": "0000-0001-7554-2558"
+    },
+    {
+      "name": "Madriz, Brandon",
+      "affiliation": "MrBot Software Solutions"
+    }
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": [
+    "R",
+    "API client",
+    "ClimMob",
+    "tricot",
+    "citizen science",
+    "crowdsourcing",
+    "on-farm trials",
+    "experimental design"
+  ],
+  "language": "eng",
+  "related_identifiers": [
+    {
+      "identifier": "10.1016/j.compag.2023.108539",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://agrdatasci.github.io/ClimMobTools/",
+      "relation": "isDocumentedBy",
+      "resource_type": "publication-softwaredocumentation",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.32614/CRAN.package.ClimMobTools",
+      "relation": "isVariantFormOf",
+      "resource_type": "software",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.1017/S0014479716000739",
+      "relation": "references",
+      "resource_type": "publication-article",
+      "scheme": "doi"
+    }
+  ],
+  "references": [
+    "Quirós C, de Sousa K, Steinke J, Madriz B, Laporte M-A, Arnaud E, Manners R, Ortiz-Crespo B, Müller A, van Etten J (2024). ClimMob: Software to support experimental citizen science in agriculture. Computers and Electronics in Agriculture, 217, 108539. https://doi.org/10.1016/j.compag.2023.108539",
+    "van Etten J, et al. (2019). First experiences with a novel farmer citizen science approach: crowdsourcing participatory variety selection through on-farm triadic comparisons of technologies (tricot). Experimental Agriculture, 55(S1), 275-296. https://doi.org/10.1017/S0014479716000739"
+  ]
+}

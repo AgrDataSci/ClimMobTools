@@ -107,6 +107,20 @@
 #' including study (trial) name, description, dates, bounding box, participant counts, 
 #' and institutional information.
 #' @importFrom utils packageVersion
+#' @examplesIf interactive()
+#' library("ClimMobTools")
+#' # a demo key with read access to the public 'breadwheat' project;
+#' # for your own projects use Sys.getenv("CLIMMOB_KEY")
+#' my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
+#'
+#' cm = getDataCM(key = my_key,
+#'                project = "breadwheat",
+#'                userowner = "gosset",
+#'                server = "climmob3",
+#'                as.data.frame = FALSE)
+#'
+#' exportTrialMetadata(cm)
+#' 
 #' @export
 exportTrialMetadata = function(x){
   
