@@ -21,6 +21,22 @@ The output excludes ranking variables and personally identifiable information (P
 such as names, phone numbers, and location metadata. Optionally includes geolocation 
 if available.
 }
+\examples{
+\dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+library("ClimMobTools")
+# a demo key with read access to the public 'breadwheat' project;
+# for your own projects use Sys.getenv("CLIMMOB_KEY")
+my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
+
+cm = getDataCM(key = my_key,
+               project = "breadwheat",
+               userowner = "gosset",
+               server = "climmob3",
+               as.data.frame = FALSE)
+
+exportBlockData(cm)
+\dontshow{\}) # examplesIf}
+}
 \seealso{
 \code{\link[ClimMobTools]{rmGeoIdentity}}
 

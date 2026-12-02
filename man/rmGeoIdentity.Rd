@@ -41,7 +41,7 @@ xy = matrix(c(11.097799, 60.801090,
 
 rmGeoIdentity(xy)
 
-#' the function also handles NAs
+# the function also handles NAs
 
 xy2 = matrix(c(11.097799, 60.801090,
                 NA, NA,

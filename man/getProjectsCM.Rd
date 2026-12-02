@@ -20,17 +20,19 @@ A data.frame with the variables:
 \item{project_name}{the project's name}
 \item{user_owner}{the account name that owns the project}
 \item{country}{the country of project's implementation}
-\item{status}{the current status}
 \item{creation_date}{date when the project was created}
+\item{registration_status}{0 when registration has not started, 1 when it
+ is open and 2 when it is closed. Projects with 0 have no data}
+\item{assessment_status}{the highest status of the project's data
+ collection moments, with the same codes}
 }
 \description{
 Fetch the status of ClimMob projects
 }
 \details{
-\code{server}: the default server is "climmob" used for clients of 
-\url{https://climmob.net/climmob3/}, other options are:
-
- "1000farms" for clients of \url{https://1000farms.climmob.net/}
+\code{server}: the default server is "climmob3" used for clients of 
+\url{https://climmob.net/climmob3/}, other options are "1000farms",
+"avisa", "rtb", "testing", or the URL of another ClimMob server.
 }
 \examples{
 \dontshow{if (interactive()) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
@@ -38,6 +40,8 @@ Fetch the status of ClimMob projects
 # the API key can be obtained from your ClimMob account
 
 library("ClimMobTools")
+# a demo key with read access to the public 'breadwheat' project;
+# for your own projects use Sys.getenv("CLIMMOB_KEY")
 my_key = "d39a3c66-5822-4930-a9d4-50e7da041e77"
 
 getProjectsCM(key = my_key, server = "climmob3")

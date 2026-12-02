@@ -58,14 +58,18 @@
     </div>
 
     <div class="section level2">
-<h2 class="page-header" data-toc-text="1.9.0" id="climmobtools-190-2026-10-31">ClimMobTools 1.9.0 (2026-10-31)<a class="anchor" aria-label="anchor" href="#climmobtools-190-2026-10-31"></a></h2>
-<p>This release introduces a new trial design algorithm, removes four dependencies and fixes a bug that stopped the development version from installing. Designs from <code><a href="../reference/randomize.html">randomise()</a></code> differ from earlier versions for the same seed.</p>
+<h2 class="page-header" data-toc-text="1.9.0" id="climmobtools-190-2026-12-02">ClimMobTools 1.9.0 (2026-12-02)<a class="anchor" aria-label="anchor" href="#climmobtools-190-2026-12-02"></a></h2>
+<p>This release introduces a new trial design algorithm, removes four dependencies, keeps downloads going while ‘ClimMob’ builds a data export, and fixes a bug that stopped the development version from installing. Designs from <code><a href="../reference/randomize.html">randomise()</a></code> differ from earlier versions for the same seed.</p>
 <div class="section level4">
 <h4 id="new-features-1-9-0">NEW FEATURES<a class="anchor" aria-label="anchor" href="#new-features-1-9-0"></a></h4>
 <ul><li>
 <code><a href="../reference/randomize.html">randomise()</a></code> and <code><a href="../reference/randomize.html">randomize()</a></code> use a new design algorithm by Jacob van Etten. The design is sequentially balanced: every prefix stays close to balanced, so it remains good when only the first packages are distributed or returned. Blocks are chosen by replication schedule, then by the exact A-optimality gain, with availability as a hard limit. New arguments <code>ridge</code>, <code>polish</code> and <code>schedule</code>. Arguments of the previous algorithm, such as <code>comp</code>, are ignored with a warning.</li>
 <li>
-<code><a href="../reference/getSurvey.html">getSurvey()</a></code> retrieves the survey questions of a ‘ClimMob’ project in a given language.</li>
+<code><a href="../reference/getSurvey.html">getSurvey()</a></code> retrieves the survey questions of a ‘ClimMob’ project in a given language. It takes <code>key</code>, <code>project</code>, <code>userowner</code>, <code>language</code> and <code>server</code> in the same order as <code><a href="../reference/getDataCM.html">getDataCM()</a></code>, works with any ‘ClimMob’ server, and returns <code>NULL</code> with a message when the request fails.</li>
+<li>New option <code>ClimMobTools.on_timeout</code>. With <code>options(ClimMobTools.on_timeout = "try-error")</code>, <code><a href="../reference/getDataCM.html">getDataCM()</a></code> and <code><a href="../reference/getProjectProgress.html">getProjectProgress()</a></code> return the same object as <code>try(..., silent = TRUE)</code> when the export is still not ready after all attempts, so long loops over projects keep going. Find those projects with <code>inherits(x, "try-error")</code>. The default, <code>"error"</code>, keeps stopping as before.</li>
+<li>
+<code><a href="../reference/getProjectsCM.html">getProjectsCM()</a></code> returns <code>registration_status</code> and <code>assessment_status</code> (0 not started, 1 open, 2 closed), so projects without data can be dropped before downloading.</li>
+<li>Examples use the public <code>breadwheat</code> project on the <code>climmob3</code> server.</li>
 </ul></div>
 <div class="section level4">
 <h4 id="dependencies-1-9-0">DEPENDENCIES<a class="anchor" aria-label="anchor" href="#dependencies-1-9-0"></a></h4>
@@ -80,14 +84,28 @@
 <div class="section level4">
 <h4 id="bug-fixes-1-9-0">BUG FIXES<a class="anchor" aria-label="anchor" href="#bug-fixes-1-9-0"></a></h4>
 <ul><li>
+<code><a href="../reference/getDataCM.html">getDataCM()</a></code>, <code><a href="../reference/getProjectProgress.html">getProjectProgress()</a></code> and <code><a href="../reference/getProjectsCM.html">getProjectsCM()</a></code> no longer fail with “lexical error: invalid char in json text” while ‘ClimMob’ is still building a project’s data export. They wait and try again, up to <code>getOption("ClimMobTools.tries", 10)</code> times with <code>getOption("ClimMobTools.wait", 30)</code> seconds between requests. Other non-JSON responses, such as an invalid API key, now give a clear error.</li>
+<li>
+<code><a href="../reference/getDataCM.html">getDataCM()</a></code> and <code><a href="../reference/getProjectProgress.html">getProjectProgress()</a></code> no longer wait for an export that will never come. When ‘ClimMob’ answers with the notice that the export is being built, they check once whether the project has registered participants, first from its registration status and then from its registry (<code>readRegistryData</code>). A project without any returns the usual “no associated data” result. This covers projects where registration never started and projects where it is open with no submissions. The project list behind the status check is cached for <code>getOption("ClimMobTools.cache", 600)</code> seconds, so loops over many projects request it once.</li>
+<li>
 <code><a href="../reference/getDataCM.html">getDataCM()</a></code> and <code><a href="../reference/getProjectProgress.html">getProjectProgress()</a></code> build the request body with ‘jsonlite’, so quotes in project codes or user names no longer break the request, and stop with a clear message when the server returns an error status instead of failing while parsing the response.</li>
 <li>Removed scratch code at the end of <code>R/getSurvey.R</code> that ran when the package was loaded.</li>
+<li>
+<code><a href="../reference/rankTricot.html">rankTricot()</a></code> stops with a clear message when ‘PlackettLuce’ is not installed. ‘PlackettLuce’ is a suggested package.</li>
+<li>
+<code><a href="../reference/getProjectsCM.html">getProjectsCM()</a></code> reports a key without projects with a message and returns <code>NULL</code> invisibly, instead of printing with <code><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat()</a></code>.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> on ‘CM_df’ objects returns the object invisibly.</li>
 </ul></div>
 <div class="section level4">
 <h4 id="tests-and-documentation-1-9-0">TESTS AND DOCUMENTATION<a class="anchor" aria-label="anchor" href="#tests-and-documentation-1-9-0"></a></h4>
 <ul><li><p>Corrected typos and unclear wording in the help pages and the vignette.</p></li>
 <li><p>Tests now run under <code>R CMD check</code> (they were excluded in <code>.Rbuildignore</code>). Outdated tests for removed functions and arguments were replaced by tests of the <code><a href="../reference/randomize.html">randomise()</a></code> design: distinct items per package, equal item counts, balance across positions, a connected comparison network, availability limits, balanced prefixes, proportions and reproducibility. Added tests for <code><a href="../reference/rmGeoIdentity.html">rmGeoIdentity()</a></code>.</p></li>
 <li><p>Added an R CMD check workflow for Linux, macOS and Windows, and <code>AGENTS.md</code>, a guide for AI agents working on the package.</p></li>
+<li><p>Examples for the <code>export*()</code> functions. Examples that call the API use the demo key of the public ‘breadwheat’ project and run only in interactive sessions.</p></li>
+<li><p>The vignette makes a single request to ‘ClimMob’ and is shown without running when the server is busy or ‘PlackettLuce’ is missing, so it never waits for an export during the package build.</p></li>
+<li><p>The help pages list all ‘ClimMob’ servers and give “climmob3” as the default. Corrected the Bailey and Cameron (2009) reference in <code><a href="../reference/randomize.html">randomise()</a></code>.</p></li>
+<li><p>Added <code>CITATION.cff</code> and <code>.zenodo.json</code>. Every release is archived on Zenodo, <a href="https://doi.org/10.5281/zenodo.6135962" class="external-link uri">https://doi.org/10.5281/zenodo.6135962</a>.</p></li>
 </ul></div>
 </div>
     <div class="section level2">
