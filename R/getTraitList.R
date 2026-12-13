@@ -21,11 +21,10 @@
 #' @export
 getTraitList = function(data, pattern, trait.labels = NULL, ...){
   
-  traits = grep(paste0(pattern[1], "$"), names(data))
+  suffix = paste0(pattern[1], "$")
+  traits = grep(suffix, names(data), value = TRUE)
   
-  traits = names(data)[traits]
-  
-  traits = gsub(pattern[1], "", traits)
+  traits = sub(suffix, "", traits)
   
   if (is.null(trait.labels)) {
     trait.labels = traits

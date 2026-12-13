@@ -1,3 +1,12 @@
+ClimMobTools (development version)
+==================================
+
+### BUG FIXES
+
+* `getTraitList()` now removes the ranking suffix only at the end of a
+  column name. Traits such as `harvest_postharvest` can be exported with
+  `exportTricotRanks()` using the default `_pos` and `_neg` suffixes (#29).
+
 ClimMobTools 1.9.0 (2026-12-02)
 =========================
 
