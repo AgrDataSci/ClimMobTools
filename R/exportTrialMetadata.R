@@ -74,8 +74,8 @@
   
   
   # longlat with 0, 0 is wrong
-  lonlat$longitude[lonlat$longitude == 0 & lonlat$latitude == 0] = NA
-  lonlat$latitude[lonlat$longitude == 0 & lonlat$latitude == 0] = NA
+  zero = lonlat$longitude == 0 & lonlat$latitude == 0
+  lonlat[which(zero), c("longitude", "latitude")] = NA
   
  
   if(return == "coordinates") {

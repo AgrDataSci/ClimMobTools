@@ -1,3 +1,13 @@
+ClimMobTools (development version)
+==================================
+
+### BUG FIXES
+
+* `exportTrialMetadata()` and `.get_trial_coordinates()` now set both
+  `longitude` and `latitude` to `NA` when a coordinate pair is `(0, 0)`,
+  preventing `0` from leaking into `ymin` or `ymax` of the bounding box
+  (#27).
+
 ClimMobTools 1.9.0 (2026-12-02)
 =========================
 
